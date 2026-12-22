@@ -1,3 +1,8 @@
+## Live Dashboard
+
+Explore the interactive Zippto Night Owl CFO Decision Dashboard:
+
+[Open Streamlit Dashboard](https://zippto-night-owl-analysisgit-pvrsfvnjb4rzv4jtwqs3sk.streamlit.app/)
 # Zippto Night Owl Analysis
 
 End-to-end project built from the supplied v1.1 source files.
@@ -24,4 +29,4 @@ End-to-end project built from the supplied v1.1 source files.
 - `reports/`: data-quality report, CFO memo and AI judgment log.
 
 ## Definitions
-Night = 00:00–03:59 IST. Since launch = 28 Sep 2026 onward. Delivered, non-test orders only. Legacy POS timestamps are UTC; app timestamps are IST. Refund IDs append `-R` and are linked to parent orders.
+Night = 00:00â€“03:59 IST. Since launch = 28 Sep 2026 onward. Delivered, non-test orders only. Legacy POS timestamps are UTC; app timestamps are IST. Refund IDs append `-R` and are linked to parent orders.
