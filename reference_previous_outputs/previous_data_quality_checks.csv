@@ -1,0 +1,14 @@
+check,before_or_raw_count,after_or_clean_count,action_or_interpretation
+Raw order rows,340249,336547,Raw rows to one row per order_id
+Exact duplicate rows,1133,0,Removed exact copies with drop_duplicates()
+Repeated order_id rows after exact-copy removal,2569,0,Removed mirrored rows after checking all normalized transaction fields matched
+Total duplicate rows removed,3702,0,"1,133 exact copies plus 2,569 repeated-ID mirror rows"
+Unique transaction rows,336547,336547,"One row per transaction ID, including refunds/cancellations/tests"
+Test rows,917,900,Excluded from business analysis; retained in audit table
+Cancelled rows,8793,8661,Excluded from delivered-order metrics
+Refund rows,10128,10005,Linked to original delivered orders; negative GMV applied to original order
+Delivered rows,321328,316981,"Delivered, non-test, one row per order_id"
+Raw UTC-stamped rows,102224,100367,Legacy POS timestamps converted from UTC to IST
+Unmatched refund rows,0,0,All refund rows must link to a delivered order
+Unmapped city values,0,0,13 observed spellings standardized to four canonical cities
+Delivered rows missing delivered_minutes,0,0,No missing delivered durations in eligible delivered rows

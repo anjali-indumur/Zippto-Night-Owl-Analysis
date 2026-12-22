@@ -1,0 +1,17 @@
+check,count,interpretation
+Raw order rows,340249,Source rows retained unchanged
+Exact duplicate rows removed,1133,Exact row copies removed
+Verified mirrored rows removed,2569,Same order ID; business fields and normalized instant match
+Unique transaction rows after deduplication,336547,"Includes delivered, cancelled and refund transaction rows"
+Delivered rows before test exclusion,317851,Includes test orders
+Delivered non-test rows,316981,Analysis population
+Test rows in raw source,917,Includes duplicate/mirrored raw rows
+Test rows after transaction deduplication,900,Excluded from business analysis; retained in deduplicated audit
+Cancelled rows after deduplication,8691,Excluded from delivered metrics
+Refund transactions after deduplication,10005,Matched to parent order using -R suffix
+Unmatched refund parent IDs,0,Must be zero for full matching
+Raw UTC-stamped rows,102224,legacy_pos source_system
+Canonical city count,4,Expected four
+Missing customer IDs in delivered,0,No imputation
+Missing store IDs in delivered,0,No imputation
+Missing delivered minutes,0,On-time cannot be computed for missing duration

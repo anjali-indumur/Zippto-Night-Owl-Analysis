@@ -1,0 +1,55 @@
+question_no,business_question,answer,unit,definition_or_note,sql_query
+1,Delivered orders after cleaning (all 16 weeks),"316,981",orders,Delivered non-test orders after exact and verified mirrored-row removal.,SELECT COUNT(*) AS delivered_orders FROM delivered_orders;
+2,Net GMV by city since launch,"Bengaluru: INR32,123,771.74 (rank 1); Mumbai: INR29,164,027.49 (rank 2); Gurugram: INR17,017,372.66 (rank 3); Hyderabad: INR16,815,852.52 (rank 4)",INR,Delivered GMV less linked refunds; ranked descending.,"SELECT city, SUM(net_gmv) AS net_gmv FROM since_launch GROUP BY city ORDER BY net_gmv DESC;"
+3,Night order share since launch,16.89,percent,Night 00:00–03:59 IST; denominator all delivered non-test orders since launch.,SELECT 100.0 * COUNT(*) FILTER (WHERE is_night) / COUNT(*) AS night_share_pct FROM since_launch;
+4,AOV night vs day,Night INR475.08; Day INR575.30,INR/order,Mean original delivered-order GMV.,"SELECT CASE WHEN is_night THEN 'night' ELSE 'day' END AS period, AVG(gmv) AS aov FROM since_launch GROUP BY 1;"
+5,On-time percentage night vs day,Night 80.31%; Day 66.58%,percent,Delivered minutes less than or equal to promised minutes.,"SELECT CASE WHEN is_night THEN 'night' ELSE 'day' END AS period, 100.0 * AVG(CAST(on_time AS INTEGER)) AS on_time_pct FROM since_launch GROUP BY 1;"
+6,Contribution margin per order night vs day,Night INR-25.62; Day INR94.88,INR/order,"Includes rider, packaging and allocated night-enabled store-night cost.","SELECT CASE WHEN is_night THEN 'night' ELSE 'day' END AS period, AVG(contribution) AS contribution_per_order FROM since_launch GROUP BY 1;"
+7,City with most negative night contribution per order,Hyderabad: INR-56.49,INR/night order,City-specific fixed store-night costs allocated across that city’s night orders.,"SELECT
+    city,
+    AVG(contribution) AS contribution_per_night_order,
+    COUNT(*) AS night_orders
+FROM since_launch
+WHERE is_night
+GROUP BY city
+ORDER BY contribution_per_night_order ASC
+LIMIT 1;"
+8,Night repeat rate,85.72,percent,Customers with 2+ night orders / customers with at least 1 night order since launch.,"WITH customer_nights AS (SELECT customer_id, COUNT(*) AS night_orders FROM since_launch WHERE is_night GROUP BY customer_id)
+SELECT 100.0 * COUNT(*) FILTER (WHERE night_orders >= 2) / COUNT(*) AS repeat_rate_pct FROM customer_nights;"
+9,Refund rate night vs day,Night 2.72%; Day 1.81%,percent,Linked refunded GMV / original delivered GMV.,"SELECT CASE WHEN is_night THEN 'night' ELSE 'day' END AS period, 100.0 * SUM(refund_gmv) / SUM(gmv) AS refund_rate_pct FROM since_launch GROUP BY 1;"
+10,Duplicate order rows removed,"3,702 (1,133 exact + 2,569 verified mirrored)",rows,Exact copies plus same-ID mirrors matching after city/time normalization.,SELECT (SELECT COUNT(*) FROM raw_orders) - (SELECT COUNT(*) FROM deduplicated_transactions) AS duplicate_rows_removed;
+11,Raw rows stamped in UTC,"102,224",rows,Rows where source_system is legacy_pos; timestamps parsed as UTC and converted to IST.,SELECT COUNT(*) AS utc_stamped_rows FROM raw_orders WHERE source_system = 'legacy_pos';
+12,Night orders per assigned user: free delivery vs control,0.7467 vs 0.6501; lift 14.85%,orders/user,Assigned-user denominator; includes assigned users with zero night orders.,"WITH night_counts AS (
+    SELECT
+        customer_id,
+        COUNT(*) AS night_orders
+    FROM since_launch
+    WHERE is_night
+    GROUP BY customer_id
+),
+group_summary AS (
+    SELECT
+        a.experiment_group,
+        COUNT(*) AS assigned_users,
+        SUM(COALESCE(n.night_orders, 0)) AS night_orders,
+        SUM(COALESCE(n.night_orders, 0)) * 1.0
+            / COUNT(*) AS orders_per_user
+    FROM experiment_assignment a
+    LEFT JOIN night_counts n USING (customer_id)
+    GROUP BY a.experiment_group
+)
+SELECT
+    experiment_group,
+    assigned_users,
+    night_orders,
+    orders_per_user,
+    100.0 * (
+        MAX(CASE WHEN experiment_group = 'free_delivery'
+            THEN orders_per_user END) OVER ()
+        /
+        MAX(CASE WHEN experiment_group = 'control'
+            THEN orders_per_user END) OVER ()
+        - 1
+    ) AS lift_pct
+FROM group_summary
+ORDER BY experiment_group;"
